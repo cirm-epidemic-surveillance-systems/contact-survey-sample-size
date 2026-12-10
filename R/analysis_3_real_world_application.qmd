@@ -678,29 +678,31 @@ make_final_size_panel <- function(epsilon) {
   ggplot(make_steps(combined),
          aes(x = age_lower, y = p_infected, colour = series)) +
     geom_step(direction = "hv", linewidth = 0.8) +
-    scale_colour_manual(values = series_colours, labels = series_labels) +
+    scale_colour_manual(
+      values = series_colours,
+      breaks = c(paste0("a", alpha_values), "age"),
+      labels = series_labels[c(paste0("a", alpha_values), "age")]
+    ) +
     scale_y_continuous(labels = scales::label_percent()) +
     coord_cartesian(ylim = c(0, 0.5)) +
     labs(
       x = "Age",
       y = "Final attack rate",
-      colour = NULL,
-      title = bquote(epsilon == .(epsilon))
+      colour = NULL
     ) +
     theme_minimal() +
-    theme(legend.position = "bottom") +
+    theme(legend.position = "right") +
     guides(colour = guide_legend(ncol = 1))
 }
 
 final_size_assortativity_plot <-
-  wrap_plots(lapply(epsilon_values, make_final_size_panel), nrow = 1) +
-  plot_annotation(tag_levels = "A")
+  make_final_size_panel(epsilon = 1)
 
 ggsave("figures/final_size_assortativity.png",
        plot = final_size_assortativity_plot,
        bg = "white",
-       width = 14,
-       height = 5.5,
+       width = 7,
+       height = 4,
        dpi = 300)
 
 final_size_assortativity_plot
