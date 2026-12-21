@@ -517,7 +517,7 @@ The Gaussian quadrature estimate carries a small even/odd sawtooth as the number
 # they recover the proportionate case handled above.
 sigma_assort <- 0.5
 alpha_grid <- c(5, 10, 20)
-epsilon_grid <- c(0.5, 0.75, 1)
+epsilon_grid <- 1
 
 assort_convergence <- expand_grid(
   bins = seq(2, 30, by = 1),
@@ -640,6 +640,11 @@ assort_threshold <- assort_convergence |>
     .groups = "drop"
   )
 
+# one panel letter per alpha facet (A-C)
+panel_tags_assort <- assort_reference |>
+  arrange(alpha) |>
+  mutate(tag = LETTERS[row_number()])
+
 assort_convergence_plot <- assort_convergence |>
   mutate(method = factor(method, levels = method_levels)) |>
   ggplot(
@@ -692,9 +697,21 @@ assort_convergence_plot <- assort_convergence |>
   geom_line(
     linewidth = 1
   ) +
+  geom_text(
+    aes(label = tag),
+    data = panel_tags_assort,
+    x = -Inf,
+    y = Inf,
+    hjust = 1.4,
+    vjust = -1,
+    size = 5,
+    colour = "black",
+    inherit.aes = FALSE
+  ) +
   coord_cartesian(clip = "off") +
   facet_wrap(
-    alpha_lab ~ epsilon_lab,
+    ~alpha_lab,
+    nrow = 1,
     scales = "free_y",
     labeller = label_parsed
   ) +
@@ -712,9 +729,9 @@ ggsave("figures/binning_eigenvalue_convergence_assortative.png",
        bg = "white",
        scale = 1,
        width = 10,
-       height = 9)
+       height = 3.5)
 ```
 
-![Convergence of the dominant eigenvalue of the *assortative* activity matrix as the number of bins increases, for the three binning schemes, at fixed $\sigma = 0.5$. Panels vary the activity-assortativity kernel width $\alpha$ (rows: 5, 10, 20) and the degree of assortativity $\epsilon$ (columns: 0.5, 0.75, 1). As there is no analytic truth in the assortative case, the horizontal dashed line shows the reference eigenvalue --- the mean of the Gaussian quadrature estimates at the two largest bin counts (29 and 30), which cancels most of the even/odd sawtooth --- and the vertical dotted line marks the smallest number of bins from which the Gaussian quadrature estimate stays within 1% of it at every larger bin count.](../figures/binning_eigenvalue_convergence_assortative.png){#fig-binning-eigenvalue-assortative}
+![Convergence of each binning scheme to the dominant eigenvalue of the activity-only contact matrix under assortative mixing as the number of bins increases, at $\sigma=0.5$ and three values of $\alpha$ (A: $\alpha=5$; B: $\alpha=10$; C: $\alpha=20$). As there is no exact analytical solution for the dominant eigenvalue in the assortative mixing case, the horizontal dashed line shows the reference value, defined to be the mean of the Gaussian quadrature estimates at the two largest bin counts (29 and 30), which removes most of the even/odd sawtooth effect. The vertical dotted line marks the smallest number of bins from which the Gaussian quadrature estimate stays within 1% of the reference value at every larger bin count.](../figures/binning_eigenvalue_convergence_assortative.png){#fig-binning-eigenvalue-assortative}
 
 As in the proportionate case, the Gaussian quadrature scheme converges far more quickly than either evenly-sized-bin scheme for each value of $\alpha$ tested. The two quantile schemes converge slowly and, at strong assortativity (large $\alpha$), are still visibly biased even with 30 bins. Convergence is fastest at weak assortativity and slows as $\alpha$ increases. At the highest assortativity tested ($\alpha = 20$), the dominant eigenvalue calculated under the Gaussian quadrature scheme is most sensitive to the placement of bins in the extreme tail of the activity distribution, and this is also where the even/odd sawtooth persists the longest. The two approximations we averaged to calculate the reference value still differ by around 0.07% at 30 bins. Nonetheless, the Gaussian quadrature estimate still converges to a relatively stable value with a modest number of bins: even at $\alpha = 20$, 10 bins are sufficient for the estimate to remain within 1% of the reference. Note the combined age-activity model applied in the main text to the France dataset used 20 bins.
