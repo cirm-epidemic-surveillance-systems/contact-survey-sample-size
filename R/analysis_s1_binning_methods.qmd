@@ -4,13 +4,13 @@ format: html
 editor: visual
 ---
 
-# Comparing binning schemes for summarising the activity level distribution
+# Comparing activity level binning schemes {#comparing-binning-schemes-for-summarising-the-activity-level-distribution}
 
-The computational efficiency of the proposed method in a real-world analysis relies on the ability to represent the population distribution of activity levels in a comparatively low number of bins. Specifically, we aim to rapidly converge on the true eigenvalue for a population, as the number of bins increases. We find that defining bin sizes and activity levels according to a Gaussian quadrature scheme achieves a good level of convergence, and outperforms using evenly-sized bins and setting the bin activity level to the bin mean.
+The computational efficiency of the proposed method in a real-world analysis relies on the ability to represent the population distribution of activity levels in a comparatively low number of bins. Specifically, we aim to rapidly converge on the true dominant eigenvalue for a population, as the number of bins increases. We find that defining bin sizes and activity levels according to a Gaussian quadrature scheme achieves a good level of convergence, and outperforms using evenly-sized bins and setting the bin activity level to the bin mean.
 
 Here we illustrate the differences between these two alternative binning methods, both visually and in terms of representing the mean and variance of the distribution, and then demonstrate that the Gaussian quadrature scheme converges on the true eigenvalue considerably more quickly than the evenly-sized bins approach.
 
-The three binning methods we consider are defined as follows
+The three binning methods we consider are defined as follows.
 
 #### Quantiles with midpoint activity
 
@@ -22,7 +22,7 @@ Define bins of equal population size in the same way (up to some maximum quantil
 
 #### Gaussian quadrature scheme
 
-Define bins of unequal size according to the nodes of a Guassian quadrature scheme, with activity levels given by the node locations, and population fractions given by the normalised weights.
+Define bins of unequal size according to the nodes of a Gaussian quadrature scheme, with activity levels given by the node locations, and population fractions given by the normalised weights.
 
 ```{r echo = FALSE}
 #| message: false
@@ -33,7 +33,7 @@ source("R/functions.R")
 
 #### Illustrating the binning schemes
 
-First, we illustrate how the binning schemes place their bins relative to the target distribution. For each scheme we use 7 bins and set $\sigma = 0.5$. The top-left panel shows the target lognormal density of activity levels, corresponding to our model of activity. The remaining panels show the bin activity levels (points) and population fractions (vertical stems) for the quantile-midpoint, quantile-mean, and Gaussian quadrature schemes respectively.
+First, we illustrate how the binning schemes place their bins relative to the target distribution (Figure S1). For each scheme we use 7 bins and set $\sigma = 0.5$. Figure S1(A) shows the target lognormal density of activity levels, corresponding to our model of activity levels. Figure S1(B)--(D) show the bin activity levels (points) and population fractions (vertical stems) for the quantile-midpoint, quantile-mean, and Gaussian quadrature schemes respectively.
 
 ```{r}
 #| message: false
@@ -130,13 +130,13 @@ ggsave("figures/binning_illustration.png",
        height = 6)
 ```
 
-![Placement of bins by the three schemes relative to the target distribution, using 7 bins and $\sigma = 0.5$. (A) the target lognormal density of activity levels. (B--D) the bin activity levels (points) and population fractions (vertical stems) for the quantile midpoint (B), quantile mean (C), and Gaussian quadrature (D) schemes respectively.](../figures/binning_illustration.png){#fig-binning-illustration}
+![Placement of bins by the three schemes relative to the target distribution, using 7 bins and $\sigma = 0.5$. (A) the target lognormal density of activity levels. (B)--(D) the bin activity levels (points) and population fractions (vertical stems) for the quantile midpoint (B), quantile mean (C), and Gaussian quadrature (D) schemes respectively.](../figures/binning_illustration.png){#fig-binning-illustration}
 
-The Gaussian quadrature scheme is able to place bins much further into the two tails of the distribution than either evenly-sized-bin scheme (quantile midpoint and quantile mean). Whilst few individuals would have activity levels in these tails, those that do (particularly at the upper tail) contribute significantly to the population eigenvalue. The two evenly-sized-bin schemes place their bins identically; they differ only in the representative activity level assigned to each bin (the bin midpoint value versus the bin mean), with the midpoint value falling below the mean within each bin for this right-skewed distribution.
+The Gaussian quadrature scheme is able to place bins much further into the two tails of the distribution than either evenly-sized-bin scheme (quantile midpoint and quantile mean). Whilst few individuals would have activity levels in these tails, those that do (particularly at the upper tail) contribute significantly to disease transmission (and therefore to the dominant eigenvalue). The two evenly-sized-bin schemes place their bins at the same quantiles of the lognormal activity level distribution; they differ only in the representative activity level assigned to each bin (the bin midpoint value versus the bin mean), with the midpoint value falling below the mean within each bin for this right-skewed distribution.
 
 #### Approximating the distribution
 
-Next we assess the ability of each binning scheme to approximate the first two moments of the true distribution, by computing numerical approximations to these mean and variance of the distribution over activity levels using each of the binning schemes as a quadrature scheme. We vary the number of bins or each scheme and compare the approximations to the mean and variance against the truth, for three values of sigma.
+Next we assess the ability of each binning scheme to approximate the first two moments of the true distribution, by computing numerical approximations to the mean and standard deviation of the distribution over activity levels using each of the binning schemes as a quadrature scheme. We vary the number of bins or each scheme and compare the approximations to the mean and variance against the truth, for three values of $\sigma$ (Figure S2).
 
 ```{r}
 estimates <- expand_grid(
@@ -324,13 +324,13 @@ ggsave("figures/binning_moment_convergence.png",
 
 ```
 
-![Convergence of each approximation to the mean (A--C) and standard deviation (D--F) of the activity-level distribution as the number of bins increases, for the quantile mean and Gaussian quadrature schemes, at three values of $\sigma$ (A, D: $\sigma = 0.5$; B, E: $\sigma = 1$; C, F: $\sigma = 2$). Horizontal dashed lines show the true values; vertical dotted lines mark the fewest bins at which the Gaussian quadrature estimate is within 1% of the truth.](../figures/binning_moment_convergence.png){#fig-binning-moments}
+![Convergence of each binning scheme to the mean (A)--(C) and standard deviation (D)--(F) of the activity-level distribution as the number of bins increases, at three values of $\sigma$ (A, D: $\sigma = 0.5$; B, E: $\sigma = 1$; C, F: $\sigma = 2$). Horizontal dashed lines show the true values; vertical dotted lines mark the fewest bins at which the Gaussian quadrature estimate is within 1% of the truth.](../figures/binning_moment_convergence.png){#fig-binning-moments}
 
-The quantile midpoint scheme underestimates the mean (since the midpoint value of each bin lies below its mean for this right-skewed distribution), and converges very slowly to the true estimate of the standard deviation as the number of bins increases. The quantile mean scheme approximates the mean well regardless of the number of bins (since the mean of the numerically integrated bin means is a very good approximator of the distribution mean), but likewise converges very slowly to the true variance. By contrast, the Gaussian quadrature scheme converges rapidly and consistently to both the mean and standard deviation at this task. Even with a very large sigma ($\sigma=2$ corresponds to a standard deviation of over a 50-fold difference in contact rates compared with log-mean), the Gaussian quadrature scheme is able to accurately approximate the standard deviation (to within 1% of the true value) with only 11 bins. By comparison, both evenly-sized-bin schemes significantly understimate the standard deviation (by a factor of more than 2) even with double the number of bins.
+The quantile midpoint scheme underestimates the mean (since the midpoint value of each bin lies below its mean for this right-skewed distribution), and converges very slowly to the true estimate of the standard deviation as the number of bins increases. The quantile mean scheme approximates the mean well regardless of the number of bins (since the mean of the numerically integrated bin means is a very good approximator of the distribution mean), but likewise converges very slowly to the true standard deviation. By contrast, the Gaussian quadrature scheme converges rapidly and consistently to both the mean and standard deviation. Even with a very large value of $\sigma$ ($\sigma=2$ corresponds to more than a 50-fold difference in activity levels at the 97.5th and 2.5th quantiles of the distribution), the Gaussian quadrature scheme accurately approximates the standard deviation (to within 1% of the true value) with only 11 bins. By comparison, both evenly-sized-bin schemes significantly underestimate the standard deviation (by a factor of more than 2) even with double the number of bins.
 
-#### Approximating the eigenvalue
+#### Approximating the dominant eigenvalue (proportionate mixing) {#approximating-the-eigenvalue}
 
-Finally, we asses the ability of each binning scheme to accurately estimate the eigenvalue of an activity-only contact matrix constructed from this distribution, again for the same three values of sigma. Here we display the true eigenvalue as a horizontal dashed line.
+We now assess the ability of each binning scheme to accurately estimate the eigenvalue of the activity-only contact matrix constructed from this distribution under proportionate mixing (i.e. $\alpha=0$), again for the same three values of $\sigma$ (Figure S3).
 
 ```{r}
 plan(multisession, workers = 8)
@@ -496,19 +496,17 @@ ggsave("figures/binning_eigenvalue_convergence.png",
        height = 4)
 ```
 
-![Convergence to the truth of the dominant eigenvalue of the activity-only contact matrix as the number of bins increases, for the two binning schemes, at three values of $\sigma$ (A: $\sigma = 0.5$; B: $\sigma = 1$; C: $\sigma = 2$). Horizontal dashed lines show the true eigenvalue; vertical dotted lines mark the fewest bins at which the Gaussian quadrature estimate is within 1% of the truth.](../figures/binning_eigenvalue_convergence.png){#fig-binning-eigenvalue}
+![Convergence of each binning scheme to the dominant eigenvalue of the activity-only contact matrix under proportionate mixing as the number of bins increases, at three values of $\sigma$ (A: $\sigma = 0.5$; B: $\sigma = 1$; C: $\sigma = 2$). Horizontal dashed lines show the true dominant eigenvalue; vertical dotted lines mark the fewest bins at which the Gaussian quadrature estimate is within 1% of the truth.](../figures/binning_eigenvalue_convergence.png){#fig-binning-eigenvalue}
 
-Across all values of $\sigma$ we see that the Gaussian quadrature scheme converges on the true eigenvalue of the activity-only contact matrix far more quickly than either evenly-sized-bin scheme (quantile midpoint and quantile mean). Even with the extreme $\sigma=2$, 12 bins are sufficient to approximate the eigenvalue to within 1%. With $\sigma=0.5$ (close to the estimate for the France data), 3 bins are sufficient to achieve the same high level of accuracy.
+Across all values of $\sigma$, the Gaussian quadrature scheme converges on the true dominant eigenvalue of the activity-only contact matrix far more quickly than either evenly-sized-bin scheme (quantile midpoint and quantile mean). Even with the very large value of $\sigma=2$, 12 bins are sufficient to approximate the eigenvalue to within 1%. With $\sigma=0.5$ (close to the estimate for the France data), 3 bins are sufficient to achieve the same high level of accuracy.
 
-#### Convergence under assortative mixing
+#### Approximating the dominant eigenvalue (assortative mixing) {#convergence-under-assortative-mixing}
 
-The eigenvalue convergence above uses a *proportionate* mixing activity matrix, for which an analytic eigenvalue is available. Our aim is to instead use *assortative* activity matrices, blending a proportionate and a fully-assortative matrix. These are governed by two further parameters: the width of the activity-assortativity kernel $\alpha$, and the overall degree of assortativity $\epsilon$. Here we confirm that the eigenvalue of the assortative activity matrix also converges as the number of bins increases, across a range of these parameters.
+Finally we assess the ability of each binning scheme to accurately estimate the eigenvalue of the activity-only contact matrix constructed from this distribution under different strengths of assortative mixing (i.e. different values of $\alpha>0$), with $\sigma$ fixed at $\sigma=0.5$ (Figure S4).
 
-There is no analytic solution for the eigenvalue in the assortative case, so rather than comparing against a known truth we simply check that each scheme's estimate stops changing as the number of bins grows. As a reference we take the Gaussian quadrature estimate at the largest bin counts (the best available approximation to the truth), and mark the smallest number of bins from which the Gaussian quadrature estimate stays within 1% of it at every larger bin count.
+There is no analytic solution for the eigenvalue in the assortative case, so rather than comparing against a known truth we simply check how quickly each scheme's estimate converges onto a stable value as the number of bins grows. As a reference we take the Gaussian quadrature estimate at the largest bin counts (the best available approximation to the truth), and mark the smallest number of bins from which the Gaussian quadrature estimate stays within 1% of it at every larger bin count.
 
-The Gaussian quadrature estimate carries a small even/odd sawtooth as the number of bins increases: odd bin counts place a quadrature node exactly at the centre of the distribution while even counts do not, which slightly shifts the mass placed in the extreme upper tail (where the eigenvalue is most sensitive under a sharp assortativity kernel). Whether odd or even bins give a better approximation varies with parameter choices. To get a reliable reference despite this, we average the Gaussian quadrature estimates at the two largest bin counts (one odd, one even), which cancels most of the sawtooth. We also report the absolute percentage difference between those two evaluations, and flag any parameter combination where it exceeds 0.5% (indicating the sawtooth has not fully decayed by the maximum number of bins, so the reference is correspondingly less certain).
-
-We fix $\sigma = 0.5$ (close to the France estimate) and sweep a $3 \times 3$ grid of kernel widths ($\alpha \in \{5, 10, 20\}$) and assortativity levels ($\epsilon \in \{0.5, 0.75, 1\}$). We exclude $\alpha = 0$ and $\epsilon = 0$, since either recovers the proportionate case already considered above. The matrices are constructed exactly as in analysis 3 (Tom's iterative-normalisation scheme for the fully-assortative matrix, blended with the proportionate matrix by $\epsilon$).
+The Gaussian quadrature estimate carries a small even/odd sawtooth as the number of bins increases: odd bin counts place a quadrature node exactly at the centre of the distribution while even counts do not, which slightly shifts the mass placed in the extreme upper tail (where the eigenvalue is most sensitive under a sharp assortativity kernel). Whether odd or even bins give a better approximation varies with parameter choices. To get a reliable reference despite this, we average the Gaussian quadrature estimates at the two largest bin counts (one odd, one even), which removes most of the sawtooth effect. We also report the absolute percentage difference between those two evaluations, and flag any parameter combination where it exceeds 0.5% (indicating the sawtooth has not fully decayed by the maximum number of bins, so the reference is correspondingly less certain).
 
 ```{r}
 #| message: false
@@ -519,7 +517,7 @@ We fix $\sigma = 0.5$ (close to the France estimate) and sweep a $3 \times 3$ gr
 # they recover the proportionate case handled above.
 sigma_assort <- 0.5
 alpha_grid <- c(5, 10, 20)
-epsilon_grid <- c(0.5, 0.75, 1)
+epsilon_grid <- 1
 
 assort_convergence <- expand_grid(
   bins = seq(2, 30, by = 1),
@@ -642,6 +640,11 @@ assort_threshold <- assort_convergence |>
     .groups = "drop"
   )
 
+# one panel letter per alpha facet (A-C)
+panel_tags_assort <- assort_reference |>
+  arrange(alpha) |>
+  mutate(tag = LETTERS[row_number()])
+
 assort_convergence_plot <- assort_convergence |>
   mutate(method = factor(method, levels = method_levels)) |>
   ggplot(
@@ -694,9 +697,21 @@ assort_convergence_plot <- assort_convergence |>
   geom_line(
     linewidth = 1
   ) +
+  geom_text(
+    aes(label = tag),
+    data = panel_tags_assort,
+    x = -Inf,
+    y = Inf,
+    hjust = 1.4,
+    vjust = -1,
+    size = 5,
+    colour = "black",
+    inherit.aes = FALSE
+  ) +
   coord_cartesian(clip = "off") +
   facet_wrap(
-    alpha_lab ~ epsilon_lab,
+    ~alpha_lab,
+    nrow = 1,
     scales = "free_y",
     labeller = label_parsed
   ) +
@@ -714,9 +729,9 @@ ggsave("figures/binning_eigenvalue_convergence_assortative.png",
        bg = "white",
        scale = 1,
        width = 10,
-       height = 9)
+       height = 3.5)
 ```
 
-![Convergence of the dominant eigenvalue of the *assortative* activity matrix as the number of bins increases, for the three binning schemes, at fixed $\sigma = 0.5$. Panels vary the activity-assortativity kernel width $\alpha$ (rows: 5, 10, 20) and the degree of assortativity $\epsilon$ (columns: 0.5, 0.75, 1). As there is no analytic truth in the assortative case, the horizontal dashed line shows the reference eigenvalue --- the mean of the Gaussian quadrature estimates at the two largest bin counts (29 and 30), which cancels most of the even/odd sawtooth --- and the vertical dotted line marks the smallest number of bins from which the Gaussian quadrature estimate stays within 1% of it at every larger bin count.](../figures/binning_eigenvalue_convergence_assortative.png){#fig-binning-eigenvalue-assortative}
+![Convergence of each binning scheme to the dominant eigenvalue of the activity-only contact matrix under assortative mixing as the number of bins increases, at $\sigma=0.5$ and three values of $\alpha$ (A: $\alpha=5$; B: $\alpha=10$; C: $\alpha=20$). As there is no exact analytical solution for the dominant eigenvalue in the assortative mixing case, the horizontal dashed line shows the reference value, defined to be the mean of the Gaussian quadrature estimates at the two largest bin counts (29 and 30), which removes most of the even/odd sawtooth effect. The vertical dotted line marks the smallest number of bins from which the Gaussian quadrature estimate stays within 1% of the reference value at every larger bin count.](../figures/binning_eigenvalue_convergence_assortative.png){#fig-binning-eigenvalue-assortative}
 
-As in the proportionate case, the Gaussian quadrature scheme settles far more quickly than either evenly-sized-bin scheme, across the whole grid of assortativity parameters. The two quantile schemes converge slowly and, at strong assortativity (large $\alpha$ and $\epsilon$), are still visibly biased even at 30 bins. Convergence is fastest at weak assortativity and slows as both $\alpha$ and $\epsilon$ increase --- in the most strongly-assortative corner ($\alpha = 20$, $\epsilon = 1$) the eigenvalue is most sensitive to the placement of bins in the extreme tail of the activity distribution, and this is also where the even/odd sawtooth persists most stubbornly: the two evaluations we average for the reference still differ by around 0.07% at 30 bins, compared with under 0.01% for the milder combinations ($\alpha \le 10$). Nonetheless, once the sawtooth is averaged out the Gaussian quadrature estimate stops changing appreciably within a modest number of bins across the whole grid: even in the most strongly-assortative corner ($\alpha = 20$, $\epsilon = 1$) 10 bins are enough for the estimate to stay within 1% of the reference, comfortably below the number used in the real-world analysis.
+As in the proportionate case, the Gaussian quadrature scheme converges far more quickly than either evenly-sized-bin scheme for each value of $\alpha$ tested. The two quantile schemes converge slowly and, at strong assortativity (large $\alpha$), are still visibly biased even with 30 bins. Convergence is fastest at weak assortativity and slows as $\alpha$ increases. At the highest assortativity tested ($\alpha = 20$), the dominant eigenvalue calculated under the Gaussian quadrature scheme is most sensitive to the placement of bins in the extreme tail of the activity distribution, and this is also where the even/odd sawtooth persists the longest. The two approximations we averaged to calculate the reference value still differ by around 0.07% at 30 bins. Nonetheless, the Gaussian quadrature estimate still converges to a relatively stable value with a modest number of bins: even at $\alpha = 20$, 10 bins are sufficient for the estimate to remain within 1% of the reference. Note the combined age-activity model applied in the main text to the France dataset used 20 bins.
