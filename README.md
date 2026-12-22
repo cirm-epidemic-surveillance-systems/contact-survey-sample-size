@@ -42,7 +42,7 @@ this heterogeneity into infectious disease transmission models.
 ## Version history
 
 - [Preprint (version 1)](preprint_link_here) – results generated using
-  the version of this repo archived [here](Zenodo_%20_link_here).
+  the version of this repo archived [here](https://zenodo.org/records/25470997).
 
 ## How to use this repo
 
